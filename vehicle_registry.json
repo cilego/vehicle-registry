@@ -1,0 +1,130 @@
+# 📘 VEHICLE REGISTRATION SYSTEM (UGANDA)
+# NAME: ILEGO CYNTHIA CECILIA
+# REG NO: S25M25/007
+
+# Import the JSON library for saving data to a file
+import json
+
+# ==============================
+# 1️⃣ PARENT CLASS: Vehicle
+# ==============================
+class Vehicle:
+    """
+    Parent class representing a general vehicle registered in Uganda.
+    """
+    def __init__(self, plate_number, owner, engine_cc, base_tax):
+        self.plate_number = plate_number
+        self.owner = owner
+        self.engine_cc = engine_cc
+        self.base_tax = base_tax
+
+    def calculate_tax(self):
+        """
+        Placeholder method to be overridden by subclasses.
+        """
+        raise NotImplementedError("Subclasses must implement this method.")
+
+    def to_dict(self):
+        """
+        Converts the vehicle object to a dictionary for JSON storage.
+        """
+        return {
+            "plate_number": self.plate_number,
+            "owner": self.owner,
+            "engine_cc": self.engine_cc,
+            "base_tax": self.base_tax,
+            "vehicle_type": self.__class__.__name__,
+            "calculated_tax": self.calculate_tax()
+        }
+
+
+# ==============================
+# 2️⃣ SUBCLASS: Car
+# ==============================
+class Car(Vehicle):
+    """
+    Represents a car with a passenger capacity.
+    """
+    def __init__(self, plate_number, owner, engine_cc, base_tax, passenger_capacity):
+        super().__init__(plate_number, owner, engine_cc, base_tax)
+        self.passenger_capacity = passenger_capacity
+
+    def calculate_tax(self):
+        # Tax formula for Cars: base_tax + (engine_cc × 0.05)
+        return self.base_tax + (self.engine_cc * 0.05)
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["passenger_capacity"] = self.passenger_capacity
+        return data
+
+
+# ==============================
+# 3️⃣ SUBCLASS: Truck
+# ==============================
+class Truck(Vehicle):
+    """
+    Represents a truck with load capacity (in tons).
+    """
+    def __init__(self, plate_number, owner, engine_cc, base_tax, load_capacity):
+        super().__init__(plate_number, owner, engine_cc, base_tax)
+        self.load_capacity = load_capacity
+
+    def calculate_tax(self):
+        # Tax formula for Trucks: base_tax + (load_capacity × 0.1)
+        return self.base_tax + (self.load_capacity * 0.1)
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["load_capacity"] = self.load_capacity
+        return data
+
+
+# ==============================
+# 4️⃣ SUBCLASS: Motorbike
+# ==============================
+class Motorbike(Vehicle):
+    """
+    Represents a motorbike (e.g., boda-boda or private).
+    """
+    def __init__(self, plate_number, owner, engine_cc, base_tax, type_):
+        super().__init__(plate_number, owner, engine_cc, base_tax)
+        self.type = type_
+
+    def calculate_tax(self):
+        # Tax formula for Motorbikes: base_tax + 20,000
+        return self.base_tax + 20000
+
+    def to_dict(self):
+        data = super().to_dict()
+        data["type"] = self.type
+        return data
+
+
+# ==============================
+# 5️⃣ DEMONSTRATION (POLYMORPHISM)
+# ==============================
+# Create instances of each subclass
+car = Car("UAX123A", "Cynthia Ilego", 1800, 200000, 5)
+truck = Truck("UBB456B", "John Lule", 3000, 300000, 15000)
+bike = Motorbike("UCC789C", "Peter Okello", 150, 50000, "boda")
+
+# Store all vehicles in a list
+vehicles = [car, truck, bike]
+
+# Demonstrate polymorphism: same method called for different subclasses
+print("🚗 VEHICLE TAX CALCULATIONS (POLYMORPHISM DEMO)\n")
+for v in vehicles:
+    print(f"{v.owner}'s {v.__class__.__name__} ({v.plate_number}) → Tax: UGX {v.calculate_tax():,.2f}")
+
+# ==============================
+# 6️⃣ SAVE TO JSON FILE
+# ==============================
+# Convert vehicle objects to dictionaries
+vehicle_data = [v.to_dict() for v in vehicles]
+
+# Save data to vehicle_registry.json
+with open("vehicle_registry.json", "w") as file:
+    json.dump(vehicle_data, file, indent=4)
+
+print("\n✅ Vehicle records successfully saved to 'vehicle_registry.json'")
